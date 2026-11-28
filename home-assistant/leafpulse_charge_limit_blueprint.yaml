@@ -9,7 +9,8 @@ blueprint:
     reading plus the energy your charger has added. Turn on
     input_boolean.leaf_charge_bypass to charge to 100% once; it resets when you
     unplug. If the last reading is too old to trust, the automation tells you and
-    does not stop the charge.
+    does not stop the charge. Any reading from the car while plugged in re-anchors the
+    estimate, and pausing is retried if the charger doesn't respond.
   domain: automation
   source_url: https://github.com/Aprexer/LeafPulse/blob/main/home-assistant/leafpulse_charge_limit_blueprint.yaml
   input:
@@ -113,6 +114,9 @@ trigger:
   - platform: state
     entity_id: input_boolean.leaf_charge_bypass
     id: bypass
+  - platform: state
+    entity_id: sensor.leaf_state_of_charge
+    id: reading
 
 action:
   - choose:
@@ -203,6 +207,30 @@ action:
             target: { entity_id: input_number.leaf_charger_power }
             data: { value: "{{ [kw, 400] | min | round(2) }}" }
 
+      # A real reading from the car while plugged in: re-anchor the estimate to it, so a
+      # wrong starting value can never last longer than the next reading. The session's
+      # energy (and the cost line) carries on.
+      - conditions:
+          - condition: trigger
+            id: reading
+          - "{{ states(status_entity) not in unplugged_states }}"
+          - >
+            {% set read = state_attr('sensor.leaf_state_of_charge', 'updated_at') %}
+            {{ states('sensor.leaf_state_of_charge') | is_number and read and as_timestamp(now()) - as_timestamp(read, 0) < 300 }}
+        sequence:
+          - variables:
+              cap: "{{ states('sensor.leaf_battery_capacity_kwh') | float(0) }}"
+              eff: "{{ states('input_number.leaf_charging_efficiency') | float(88) / 100 }}"
+              start: >
+                {{ ([0, states('sensor.leaf_state_of_charge') | float(0)
+                    - (session_kwh * eff / cap * 100 if cap > 5 else 0)] | max) | round(1) }}
+          - action: input_number.set_value
+            target: { entity_id: input_number.leaf_soc_at_plug_in }
+            data: { value: "{{ start }}" }
+          - action: input_datetime.set_datetime
+            target: { entity_id: input_datetime.leaf_charge_started }
+            data: { timestamp: "{{ as_timestamp(now()) + 1 }}" }
+
       # Reached the limit while charging (and not bypassed): pause.
       - conditions:
           - condition: trigger
@@ -216,8 +244,23 @@ action:
           - "{{ states('input_number.leaf_soc_at_plug_in') | float(-1) >= 0 or state_attr('sensor.leaf_estimated_state_of_charge', 'source') == 'live reading' }}"
           - "{{ states('input_number.leaf_charger_power') | float(0) > 0.3 }}"
         sequence:
-          - action: switch.turn_off
-            target: { entity_id: "{{ pause_entity }}" }
+          # Cloud-connected chargers sometimes error or respond slowly: retry up to 3
+          # times over about 6 minutes and say so if the charger never paused.
+          - repeat:
+              sequence:
+                - action: switch.turn_off
+                  target: { entity_id: "{{ pause_entity }}" }
+                  continue_on_error: true
+                - wait_template: "{{ is_state(pause_entity, 'off') }}"
+                  timeout: "00:02:00"
+                  continue_on_timeout: true
+              until: "{{ is_state(pause_entity, 'off') or repeat.index >= 3 or states(status_entity) in unplugged_states }}"
+          - if: "{{ not is_state(pause_entity, 'off') and states(status_entity) not in unplugged_states and notify_service | length > 0 }}"
+            then:
+              - action: "{{ notify_service }}"
+                data:
+                  title: LEAF charger didn't pause
+                  message: The charger didn't respond after 3 tries, so it may keep charging past {{ target | round(0) | int }}%. Check its app.
           - if: "{{ notify_service | length > 0 }}"
             then:
               - action: "{{ notify_service }}"
