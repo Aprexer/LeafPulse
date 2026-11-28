@@ -20,6 +20,15 @@
       "screenshots": [],
       "versions": [
         {
+          "version": "1.1.7",
+          "buildVersion": "107",
+          "date": "2026-11-28",
+          "localizedDescription": "LeafPulse now wakes up by itself near home and checks its own settings.\n\nWith location set to Always, iOS wakes LeafPulse when you leave home, when you get within 2 miles of home, and while you drive, so it's ready to record as soon as the car is on, without opening the app. Home comes from Home Assistant. The app also warns (in the app and once a day by notification) if Live Activities, location, notifications, Bluetooth or background refresh get switched off.",
+          "downloadURL": "https://github.com/Aprexer/LeafPulse/releases/download/v1.1.7/LeafPulse.ipa",
+          "size": 622880,
+          "minOSVersion": "17.0"
+        },
+        {
           "version": "1.1.6",
           "buildVersion": "106",
           "date": "2026-11-28",
@@ -72,11 +81,11 @@
           "NSLocalNetworkUsageDescription": "Send your LEAF's battery readings to your Home Assistant server on your home network."
         }
       },
-      "version": "1.1.6",
+      "version": "1.1.7",
       "versionDate": "2026-11-28",
-      "versionDescription": "Charging card: a locked Wallbox shows as not plugged in.",
-      "downloadURL": "https://github.com/Aprexer/LeafPulse/releases/download/v1.1.6/LeafPulse.ipa",
-      "size": 611186
+      "versionDescription": "LeafPulse now wakes up by itself near home and checks its own settings.\n\nWith location set to Always, iOS wakes LeafPulse when you leave home, when you get within 2 miles of home, and while you drive, so it's ready to record as soon as the car is on, without opening the app. Home comes from Home Assistant. The app also warns (in the app and once a day by notification) if Live Activities, location, notifications, Bluetooth or background refresh get switched off.",
+      "downloadURL": "https://github.com/Aprexer/LeafPulse/releases/download/v1.1.7/LeafPulse.ipa",
+      "size": 622880
     }
   ],
   "news": [],
