@@ -20,6 +20,15 @@
       "screenshots": [],
       "versions": [
         {
+          "version": "1.1.6",
+          "buildVersion": "106",
+          "date": "2026-11-28",
+          "localizedDescription": "Charging card: a locked Wallbox shows as not plugged in.",
+          "downloadURL": "https://github.com/Aprexer/LeafPulse/releases/download/v1.1.6/LeafPulse.ipa",
+          "size": 611186,
+          "minOSVersion": "17.0"
+        },
+        {
           "version": "1.1.5",
           "buildVersion": "105",
           "date": "2026-11-22",
@@ -63,11 +72,11 @@
           "NSLocalNetworkUsageDescription": "Send your LEAF's battery readings to your Home Assistant server on your home network."
         }
       },
-      "version": "1.1.5",
-      "versionDate": "2026-11-22",
-      "versionDescription": "New Charging card: see when a charge has finished and the estimated battery %, with the car off.\n\nShows Charging, Charging complete, Waiting for off-peak, Stopped early or Not plugged in, using Home Assistant's estimate from the energy the Wallbox added. Needs Home Assistant set up in LeafPulse.",
-      "downloadURL": "https://github.com/Aprexer/LeafPulse/releases/download/v1.1.5/LeafPulse.ipa",
-      "size": 611172
+      "version": "1.1.6",
+      "versionDate": "2026-11-28",
+      "versionDescription": "Charging card: a locked Wallbox shows as not plugged in.",
+      "downloadURL": "https://github.com/Aprexer/LeafPulse/releases/download/v1.1.6/LeafPulse.ipa",
+      "size": 611186
     }
   ],
   "news": [],
