@@ -22,7 +22,7 @@ blueprint:
     unplugged_states:
       name: Unplugged states
       description: Status values that mean nothing is plugged in.
-      default: [Ready, Disconnected, unavailable, unknown]
+      default: [Ready, Disconnected, Locked, unavailable, unknown]
       selector:
         text:
           multiple: true

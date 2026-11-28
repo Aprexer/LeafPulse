@@ -247,7 +247,7 @@
       // Use the reading's own time (sent by the app) so late-delivered data never looks live.
       const age = this._age('sensor.leaf_state_of_charge');
       const live = age < 300;
-      const unplugged = ['Ready', 'Disconnected', 'unknown', 'unavailable'].includes(status);
+      const unplugged = ['Ready', 'Disconnected', 'Locked', 'unknown', 'unavailable'].includes(status);
       const charging = status === 'Charging' && power > 0.1;
       // Value, source and time are chosen together: a fresh measured SOC wins; an
       // estimate is used only while charging or when it is newer than the last reading.
