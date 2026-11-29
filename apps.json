@@ -20,6 +20,15 @@
       "screenshots": [],
       "versions": [
         {
+          "version": "1.1.8",
+          "buildVersion": "108",
+          "date": "2026-11-29",
+          "localizedDescription": "Charging card now reads your charger over the local OCPP connection.\n\n- The Charging card uses LeafPulse's local charger sensors in Home Assistant (sensor.leaf_charger_*) when they exist, so it keeps working without the Wallbox cloud. Setups using the Wallbox cloud integration still work as before.",
+          "downloadURL": "https://github.com/Aprexer/LeafPulse/releases/download/v1.1.8/LeafPulse.ipa",
+          "size": 622826,
+          "minOSVersion": "17.0"
+        },
+        {
           "version": "1.1.7",
           "buildVersion": "107",
           "date": "2026-11-28",
@@ -81,11 +90,11 @@
           "NSLocalNetworkUsageDescription": "Send your LEAF's battery readings to your Home Assistant server on your home network."
         }
       },
-      "version": "1.1.7",
-      "versionDate": "2026-11-28",
-      "versionDescription": "LeafPulse now wakes up by itself near home and checks its own settings.\n\nWith location set to Always, iOS wakes LeafPulse when you leave home, when you get within 2 miles of home, and while you drive, so it's ready to record as soon as the car is on, without opening the app. Home comes from Home Assistant. The app also warns (in the app and once a day by notification) if Live Activities, location, notifications, Bluetooth or background refresh get switched off.",
-      "downloadURL": "https://github.com/Aprexer/LeafPulse/releases/download/v1.1.7/LeafPulse.ipa",
-      "size": 622880
+      "version": "1.1.8",
+      "versionDate": "2026-11-29",
+      "versionDescription": "Charging card now reads your charger over the local OCPP connection.\n\n- The Charging card uses LeafPulse's local charger sensors in Home Assistant (sensor.leaf_charger_*) when they exist, so it keeps working without the Wallbox cloud. Setups using the Wallbox cloud integration still work as before.",
+      "downloadURL": "https://github.com/Aprexer/LeafPulse/releases/download/v1.1.8/LeafPulse.ipa",
+      "size": 622826
     }
   ],
   "news": [],

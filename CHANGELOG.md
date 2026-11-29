@@ -5,6 +5,10 @@ Downloads for recent versions are on the [Releases](https://github.com/Aprexer/L
 
 <!-- new entries go below this line -->
 
+## 1.1.8 — 2026-11-29
+- Charging card now reads your charger over the local OCPP connection.
+- The Charging card uses LeafPulse's local charger sensors in Home Assistant (sensor.leaf_charger_*) when they exist, so it keeps working without the Wallbox cloud. Setups using the Wallbox cloud integration still work as before.
+
 ## 1.1.7 — 2026-11-28
 - LeafPulse now wakes up by itself. With location set to **Always**, iOS wakes the app when you leave home, when you get within 2 miles of home, and while you drive, so it's ready to record as soon as the car is on, without opening the app. Home comes from Home Assistant.
 - The app checks its own settings and warns you (in the app, and once a day by notification) if Live Activities, location, notifications, Bluetooth or Background App Refresh get switched off.
