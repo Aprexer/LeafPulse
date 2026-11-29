@@ -506,6 +506,9 @@
   .ts{font-size:11px;opacity:.6;margin-top:2px}
   .foot{margin-top:12px;font-size:11.5px;opacity:.5;text-align:center;line-height:1.4}
   .msg{padding:28px 6px;text-align:center;opacity:.7;font-size:14px}
+  .hist{margin-top:14px} .hist h4{margin:0 0 6px;font-size:11px;opacity:.6;text-transform:uppercase;letter-spacing:.6px;font-weight:600}
+  .hrow{display:flex;justify-content:space-between;gap:10px;padding:7px 2px;border-top:1px solid rgba(255,255,255,.06);font-size:13px}
+  .hrow span:last-child{opacity:.75;white-space:nowrap;font-variant-numeric:tabular-nums}
   `;
   const BILL_ICON = '<svg viewBox="0 0 24 24" width="22"><path fill="currentColor" d="M3 22V3l1.5 1.5L6 3l1.5 1.5L9 3l1.5 1.5L12 3l1.5 1.5L15 3l1.5 1.5L18 3l1.5 1.5L21 3v19l-1.5-1.5L18 22l-1.5-1.5L15 22l-1.5-1.5L12 22l-1.5-1.5L9 22l-1.5-1.5L6 22l-1.5-1.5zm3-5h12v-2H6zm0-4h12v-2H6zm0-4h12V7H6z"/></svg>';
   // Rocky Mountain Power Utah Schedule 1, energy charges in cents/kWh (effective 10 Aug 2026).
@@ -541,6 +544,29 @@
       if (!this._root) this._build();
       const p = this._period;
       if (!this._busy && (!this._at[p] || Date.now() - this._at[p] > 30 * 60e3)) this._load(p);
+      if (!this._histAt || Date.now() - this._histAt > 10 * 60e3) this._loadHistory();
+    }
+    async _loadHistory() {
+      // Each finished charge is kept as an item in the LeafPulse charging history to-do list.
+      this._histAt = Date.now();
+      const id = this._cfg.history || 'todo.leafpulse_charging_history';
+      if (!this._hass.states[id]) return;
+      try {
+        const r = await this._hass.callWS({ type: 'todo/item/list', entity_id: id });
+        this._history = (r.items || []).slice(-8).reverse();
+      } catch (e) { this._history = null; }
+      this._paintHistory();
+    }
+    _paintHistory() {
+      const el = this._root && this._root.getElementById('hist');
+      if (!el) return;
+      const items = this._history || [];
+      el.hidden = !items.length;
+      el.innerHTML = '<h4>Recent charges</h4>' + items.map(i => {
+        const [when, ...rest] = String(i.summary).split(' · ');
+        const esc = t => t.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+        return `<div class="hrow"><span>${esc(when)}</span><span>${esc(rest.join(' · '))}</span></div>`;
+      }).join('');
     }
     _build() {
       this._root = this.attachShadow({ mode: 'open' });
@@ -548,6 +574,7 @@
         <div class="top"><div class="ic">${BILL_ICON}</div><div><div class="name"></div><div class="sub" id="sub"></div></div>
           <div class="seg"><button data-p="this">This month</button><button data-p="last">Last month</button></div></div>
         <div id="body"><div class="msg">Loading your meter data…</div></div>
+        <div class="hist" id="hist" hidden></div>
         <div class="foot" id="foot"></div></div>`;
       this._root.querySelector('.name').textContent = this._cfg.title;
       this._root.querySelectorAll('.seg button').forEach(b => b.addEventListener('click', () => {
