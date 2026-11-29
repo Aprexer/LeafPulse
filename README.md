@@ -24,6 +24,8 @@ It's a one-person project. I designed it, test it on my own car every day, and d
 
 The best way to show interest: ⭐ star this page, try the app, and post how it works on your car (the in-app log, which removes your VIN, helps a lot).
 
+**What's changed:** see the [changelog](CHANGELOG.md) for every version.
+
 ## Compatibility
 
 Second-generation (ZE1) LEAFs are 2018–2025 models. The 2026 third-generation LEAF is a different car and is **not supported**.
