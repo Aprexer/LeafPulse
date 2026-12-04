@@ -588,7 +588,10 @@
         this._data[which] = this._crunch(c, r[meter] || [], r[wb] || []);
       } catch (e) {
         this._data[which] = { error: 'Couldn’t read the meter data (' + (e.message || e.code || e) + ').' };
-      } finally { this._busy = false; this._at[which] = Date.now(); this._paint(); }
+      } finally {
+        this._busy = false; this._at[which] = Date.now(); this._paint();
+        if (which === 'this' && !this._at.last) this._load('last');   // for the 'last month' line
+      }
     }
     _crunch(c, meterRows, wbRows) {
       if (!meterRows.length) return { error: 'No meter readings for this period yet. Utility data usually arrives a day or two late.' };
@@ -634,16 +637,20 @@
       if (d.error) { $('body').innerHTML = `<div class="msg">${d.error}</div>`; $('foot').textContent = ''; return; }
       const save = d.std - d.tou, better = save >= 0, pct = d.std > 0 ? Math.abs(save) / d.std * 100 : 0;
       const proj = this._period === 'this' && d.days < d.cycleDays - 1;
+      // With only a few days of meter data (it arrives a day or two late) and no car charging in it yet,
+      // the comparison is just the house's evenings, so don't crown a winner.
+      const early = d.days < 5 || d.car < 1;
+      const lastD = this._data.last && !this._data.last.error ? this._data.last : null;
       const w = v => d.total > 0 ? (v / d.total * 100).toFixed(1) : 0;
       $('body').innerHTML = `
         <div class="cmp">
-          <div class="plan ${better ? '' : 'best'}"><div class="pl">Standard</div><div class="pv">${money(d.std)}</div>
+          <div class="plan ${better || early ? '' : 'best'}"><div class="pl">Standard</div><div class="pv">${money(d.std)}</div>
             <div class="ps">${proj ? `on pace for ${money(d.projStd)}` : 'tiered, 400 kWh step'}</div></div>
-          <div class="plan ${better ? 'best' : ''}"><div class="pl">Time-of-use</div><div class="pv">${money(d.tou)}</div>
+          <div class="plan ${better && !early ? 'best' : ''}"><div class="pl">Time-of-use</div><div class="pv">${money(d.tou)}</div>
             <div class="ps">${proj ? `on pace for ${money(d.projTou)}` : 'peak 6–10pm weekdays'}</div></div>
         </div>
-        <div class="verdict">${better ? `Time-of-use is <b>${money(save)}</b> cheaper (${pct.toFixed(0)}%)` : `Standard is <b class="bad">${money(-save)}</b> cheaper (${pct.toFixed(0)}%)`}${d.gap ? ' for the days recorded' : (this._period === 'this' ? ' so far this month' : ' for this month')}.
-          The LEAF cost about <b>${money(d.carStd)}</b> to charge on standard, <b>${money(d.carTou)}</b> on time-of-use.</div>
+        <div class="verdict">${early ? `Too early to compare: only ${d.days.toFixed(0)} day${d.days < 1.5 ? '' : 's'} of meter data so far${d.car < 1 ? ', and none of your LEAF charging yet' : ''} (the utility's data arrives a day or two late).${lastD ? ` Last month time-of-use was <b>${money(lastD.std - lastD.tou)}</b> cheaper.` : ''}` : better ? `Time-of-use is <b>${money(save)}</b> cheaper (${pct.toFixed(0)}%)` : `Standard is <b class="bad">${money(-save)}</b> cheaper (${pct.toFixed(0)}%)`}${d.gap ? ' for the days recorded' : (this._period === 'this' ? ' so far this month' : ' for this month')}.
+          ${early ? '' : `The LEAF cost about <b>${money(d.carStd)}</b> to charge on standard, <b>${money(d.carTou)}</b> on time-of-use.`}</div>
         <div class="bar"><i class="car" style="width:${w(d.car)}%"></i><i class="house" style="width:${w(d.house - Math.min(d.house, d.peak))}%"></i><i class="pk" style="width:${w(Math.min(d.house, d.peak))}%"></i></div>
         <div class="legend"><span style="--c:var(--primary-color)">LEAF ${Math.round(d.car)} kWh${d.estCar ? ' (estimated)' : ''}</span>
           <span style="--c:color-mix(in srgb, var(--primary-text-color) 25%, transparent)">House ${Math.round(d.house)} kWh</span>
