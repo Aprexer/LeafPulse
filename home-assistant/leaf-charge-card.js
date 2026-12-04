@@ -25,7 +25,14 @@
   .track{fill:none;stroke:color-mix(in srgb, var(--primary-text-color) 11%, transparent);stroke-width:12}
   .arc{fill:none;stroke:var(--primary-color);stroke-width:12;stroke-linecap:round;transition:stroke-dasharray .8s ease}
   .bypass .arc{stroke:var(--warning-color, #f4a62a)}
-  .flow,.spark{display:none}
+  .flow{fill:none;stroke:var(--text-primary-color, #fff);stroke-width:3;stroke-linecap:round;opacity:.55;animation:flow 1.1s linear infinite}
+  @keyframes flow{to{stroke-dashoffset:-18}}
+  .spark{fill:var(--text-primary-color, #fff);opacity:0}
+  .charging .spark{opacity:.9;animation:pulse 1.6s ease-in-out infinite}
+  @keyframes pulse{50%{opacity:.3}}
+  .charging .arc{animation:breathe 2.6s ease-in-out infinite}
+  @keyframes breathe{50%{opacity:.72}}
+  @media (prefers-reduced-motion: reduce){.flow,.charging .spark,.charging .arc{animation:none}}
   .tick{stroke:var(--primary-text-color);stroke-width:3;stroke-linecap:round;opacity:.6}
   .center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
   .bolt{height:20px;color:var(--secondary-text-color);opacity:0}
@@ -598,15 +605,19 @@
         last = Math.max(last, t.getTime() + 3600e3); first = Math.min(first, t.getTime());
       }
       const r = this._rates[[5, 6, 7, 8].includes(new Date(c.end.getTime() - 86400e3).getMonth()) ? 'summer' : 'winter'];
-      const std = kwh => (Math.min(kwh, 400) * r.t1 + Math.max(0, kwh - 400) * r.t2) / 100;
-      const tou = (pk, all) => (pk * r.on + (all - pk) * r.off) / 100;
       const days = Math.max(1, (last - first) / 86400e3), cycleDays = (c.end - c.start) / 86400e3;
+      // The cheaper first 400 kWh is a monthly allowance, so a part-month only gets its share of it.
+      // Otherwise early in the month (or with a few days of data) standard looks cheaper than it really is.
+      const allowance = 400 * Math.min(1, days / cycleDays);
+      const stdA = (kwh, a) => (Math.min(kwh, a) * r.t1 + Math.max(0, kwh - a) * r.t2) / 100;
+      const std = kwh => stdA(kwh, allowance);
+      const tou = (pk, all) => (pk * r.on + (all - pk) * r.off) / 100;
       const gap = first - c.start.getTime() > 86400e3 ? new Date(first) : null;
       return {
         c, gap, total, peak, car, house: Math.max(0, total - car), estCar: est > car * 0.3, last: new Date(last), days, cycleDays, r,
         std: std(total), tou: tou(peak, total),
         carStd: std(total) - std(total - car), carTou: tou(peak, total) - tou(peak - carPeak, total - car),
-        projStd: std(total / days * cycleDays), projTou: tou(peak / days * cycleDays, total / days * cycleDays),
+        projStd: stdA(total / days * cycleDays, 400), projTou: tou(peak / days * cycleDays, total / days * cycleDays),
       };
     }
     _paint() {
